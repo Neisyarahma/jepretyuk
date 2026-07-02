@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JepretYuk | Free Online Photobooth</title>
+
+    <!-- ⚡ CSRF token untuk dipakai di fetch() POST (lihat photobooth.js) -->
+    <meta name="_csrf" th:content="${_csrf.token}" />
+    <meta name="_csrf_header" th:content="${_csrf.headerName}" />
+
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Caveat:wght@700&family=Pacifico&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+
+    <!-- NAVBAR — SELALU MUNCUL sebelum & sesudah login -->
+    <nav class="navbar" th:fragment="navbar(activePage)">
+        <div class="nav-container">
+            <a href="/" class="nav-logo" style="text-decoration: none;">
+                <span class="logo-icon">📸</span>
+                <span class="logo-text">JepretYuk</span>
+            </a>
+            <ul class="nav-links">
+                <!-- ⚡ Home/About/Contact HANYA muncul SEBELUM login -->
+                <li th:unless="${isLoggedIn}"><a href="/"
+                        th:class="${activePage == 'home' or activePage == null ? 'active' : ''}">Home</a></li>
+                <li th:unless="${isLoggedIn}"><a href="/about"
+                        th:class="${activePage == 'about' ? 'active' : ''}">About</a></li>
+                <li th:unless="${isLoggedIn}"><a href="/contact"
+                        th:class="${activePage == 'contact' ? 'active' : ''}">Contact</a></li>
+                <!-- Menu jika SUDAH login -->
+                <li th:if="${isLoggedIn}"><a href="/"
+                        th:class="${activePage == 'home' or activePage == null ? 'active' : ''}"><i class="fas fa-camera"></i> Mulai Foto</a></li>
+                <li th:if="${isLoggedIn}"><a href="/gallery" th:class="${activePage == 'gallery' ? 'active' : ''}"><i class="fas fa-images"></i> My Gallery</a></li>
+            </ul>
+            <div class="nav-right">
+                <!-- Jika BELUM login: Tampilkan tombol Sign in Google -->
+                <a th:unless="${isLoggedIn}" href="/oauth2/authorization/google" class="btn-google-nav">
+                    <i class="fab fa-google"></i> Sign in
+                </a>
+                <!-- Jika SUDAH login: Tampilkan Avatar, Nama, dan tombol Logout -->
+                <div th:if="${isLoggedIn}" class="user-info">
+                    <img class="user-avatar"
+                        th:src="${userPicture != null ? userPicture : 'https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg'}"
+                        alt="Avatar">
+                    <span class="user-name" th:text="${userName != null ? userName : 'User'}">User</span>
+                    <form th:action="@{/logout}" method="post" class="logout-form">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <button type="submit" class="btn-logout">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </form>
+                </div>
+            </div>
+            <div class="hamburger" onclick="toggleMenu()">
+                <span></span><span></span><span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ═══ HERO SECTION (Belum Login) ═══ -->
+    <section th:unless="${isLoggedIn}" class="hero-section">
+        <div class="hero-content">
+            <div class="hero-badge">✨ Free Online Photobooth</div>
+            <h1 class="hero-title">
+                Capture the Moment,<br>
+                <span class="gradient-text">Cherish the Magic</span>
+            </h1>
+            <p class="hero-subtitle">
+                Ambil foto aesthetic dengan berbagai frame keren.<br>
+                Login dulu untuk mulai sesi photobooth kamu!
+            </p>
+            <a href="/oauth2/authorization/google" class="btn-google-main">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google"
+                    class="google-icon">
+                Sign in with Google
+            </a>
+            <p class="hero-note">Gratis selamanya · Tidak perlu install apapun</p>
+        </div>
+        <div class="hero-decoration">
+            <div class="floating-card card-1">📷</div>
+            <div class="floating-card card-2">🌸</div>
+            <div class="floating-card card-3">✨</div>
+            <div class="floating-card card-4">🎀</div>
+        </div>
+    </section>
+
+    <!-- ═══ PHOTOBOOTH APP (Sudah Login) ═══ -->
+    <div th:if="${isLoggedIn}" class="photobooth-app">
+
+        <!-- ══════════════════════════════════════
+         STEP 1 — Pilih Frame
+    ══════════════════════════════════════ -->
+        <div id="step1" class="step-section active">
+            <div class="pix-layout">
+
+                <!-- SIDEBAR KIRI -->
+                <div class="pix-sidebar">
+                    <div class="pix-sidebar-header">
+                        <!-- Tombol Back ke Home -->
+                        <a href="/" class="pix-back-btn" title="Kembali ke Home">
+                            <i class="fas fa-arrow-left"></i>
+                        </a>
+                        <div class="hero-badge">📸 Step 1 of 3</div>
+                        <h3>Browse <span class="gradient-text">Frames</span></h3>
+                    </div>
+
+                    <!-- Selected Label -->
+                    <div class="pix-selected-bar">
+                        <span>SELECTED</span>
+                        <span id="selectedFrameLabel" class="pix-selected-name">—</span>
+                    </div>
+
+                    <!-- Frame Grid -->
+                    <div class="frame-options" id="frameGrid">
+                        <div th:each="frame : ${frames}" class="frame-btn" th:data-frame-id="${frame.id}"
+                            th:data-frame-path="@{${frame.frameImagePath}}" th:data-frame-name="${frame.frameName}"
+                            onclick="pickFrame(this)">
+                            <div class="frame-thumb-wrap">
+                                <img th:src="@{${frame.frameImagePath}}" th:alt="${frame.frameName}">
+                            </div>
+                            <span th:text="${frame.frameName}">Frame</span>
+                        </div>
+                    </div>
+
+                    <!-- Tombol -->
+                    <div class="filter-actions">
+                        <button class="btn-save" onclick="goToStep2()" id="btnNext" disabled>
+                            USE THIS FRAME <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PREVIEW KANAN -->
+                <div class="pix-preview">
+                    <!-- Clipboard / Pin dekorasi -->
+                    <div class="pix-clipboard">
+                        <div class="pix-clip-top"></div>
+                        <div class="frame-preview-box" id="framePreviewBox">
+                            <div class="frame-preview-empty" id="framePreviewEmpty">
+                                <span>🖼️</span>
+                                <p>Pilih frame untuk melihat preview</p>
+                            </div>
+                            <img id="framePreviewImg" src="" alt="Preview"
+                                style="display:none; width:100%; height:100%; object-fit:contain;">
+                        </div>
+                    </div>
+                    <p class="frame-preview-name" id="framePreviewName"></p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+         STEP 2 — Kamera
+    ══════════════════════════════════════ -->
+        <div id="step2" class="step-section">
+            <div class="booth-layout">
+
+                <div class="booth-camera-side">
+                    <div class="step-header-small">
+                        <div class="hero-badge">📷 Step 2 of 3</div>
+                        <h3>Ambil <span class="gradient-text">Foto</span></h3>
+                    </div>
+
+                    <div class="camera-wrapper">
+                        <!-- Overlay ● REC Berkedip (Kiri Atas) -->
+                        <div class="camera-overlay-rec">
+                            <span class="rec-dot">●</span> REC
+                        </div>
+
+                        <!-- Overlay Mock Controls (Kanan Atas) -->
+                        <div class="camera-overlay-controls">
+                             <button class="mock-btn active" id="btnMirror" title="Mirror Mode">MIRROR</button>
+                             <button class="mock-btn" title="Flip Camera">FLIP</button>
+                             <button class="mock-btn active" id="btnFlash" title="Flash Toggle">FLASH</button>
+                             <button class="mock-btn active" title="Live Preview">LIVE</button>
+                         </div>
+
+                        <!-- Overlay Crosshair Bidik Target (Tengah) -->
+                        <div class="camera-overlay-crosshair">
+                            <div class="crosshair-circle"></div>
+                            <div class="crosshair-line h"></div>
+                            <div class="crosshair-line v"></div>
+                        </div>
+
+                        <video id="webcam" autoplay playsinline muted></video>
+                        <div id="cameraFlash" class="camera-flash-overlay"></div>
+                        <div id="countdown" class="countdown-overlay" style="display:none;">
+                            <span id="countdownNumber">3</span>
+                        </div>
+                        <div class="camera-badge">
+                            <span id="photoCount">0</span>/<span id="photoTotal">4</span>
+                        </div>
+                    </div>
+
+                    <div class="camera-controls">
+                        <button class="btn-back-step" onclick="goToStep1()">
+                            <i class="fas fa-arrow-left"></i> Kembali
+                        </button>
+                        <button id="btnCapture" class="btn-capture" onclick="startCountdown()">
+                            <i class="fas fa-camera"></i> Ambil Foto
+                        </button>
+                    </div>
+
+                    <div class="status-bar">
+                        <i class="fas fa-info-circle"></i>
+                        <span id="statusText">Klik Ambil Foto untuk mulai!</span>
+                    </div>
+                </div>
+
+                <!-- SIDEBAR KANAN "INVENTORY" PREMIUM -->
+                <div class="booth-preview-side">
+                    <div class="inventory-header">
+                        <h4>📸 INVENTORY</h4>
+                        <span id="inventoryCount" class="inventory-badge">0/4</span>
+                    </div>
+                    <div class="canvas-container-side" id="canvasContainerSide">
+                        <canvas id="stripCanvas" class="strip-canvas"></canvas>
+                    </div>
+                    <div class="slot-controls-container" id="slotControlsContainer" style="display: none; width: 100%;">
+                        <span class="sticker-picker-title" style="color: #ffd7e1;"><i class="fas fa-arrows-alt"></i> Adjust Photo <span id="activeSlotNum">#1</span></span>
+                        <div class="slot-slider-group" style="margin-top: 5px;">
+                            <label style="color: #fff; font-size: 0.75rem;">Zoom <span id="zoomVal">1.0x</span></label>
+                            <input type="range" id="slotZoomSlider" class="slot-slider" min="1" max="3" step="0.05" value="1" oninput="updateSlotZoom(this.value)">
+                        </div>
+                        <p style="font-size: 0.65rem; color: rgba(255, 255, 255, 0.4); margin: 6px 0 0; text-align: center;">💡 Tips: Klik & drag foto di canvas untuk geser!</p>
+                    </div>
+                    <p class="preview-note" id="previewNote">Foto akan muncul di sini</p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════
+         STEP 3 — Filter
+    ══════════════════════════════════════ -->
+        <div id="step3" class="step-section">
+            <div class="filter-layout">
+
+                <div class="filter-sidebar">
+                    <div class="step-header-small">
+                        <div class="hero-badge">🎨 Step 3 of 3</div>
+                        <h3>Pilih <span class="gradient-text">Filter</span></h3>
+                    </div>
+
+                    <div class="filter-options">
+                        <div class="filter-btn active" data-filter="original" onclick="applyFilter(this)">
+                            <div class="filter-thumb original-thumb"></div>
+                            <span>Original</span>
+                        </div>
+                        <div class="filter-btn" data-filter="bright" onclick="applyFilter(this)">
+                            <div class="filter-thumb bright-thumb"></div>
+                            <span>Bright</span>
+                        </div>
+                        <div class="filter-btn" data-filter="retro" onclick="applyFilter(this)">
+                            <div class="filter-thumb retro-thumb"></div>
+                            <span>Retro</span>
+                        </div>
+                        <div class="filter-btn" data-filter="mono" onclick="applyFilter(this)">
+                            <div class="filter-thumb mono-thumb"></div>
+                            <span>Mono</span>
+                        </div>
+                        <div class="filter-btn" data-filter="soft" onclick="applyFilter(this)">
+                            <div class="filter-thumb soft-thumb"></div>
+                            <span>Soft</span>
+                        </div>
+                        <div class="filter-btn" data-filter="dark" onclick="applyFilter(this)">
+                            <div class="filter-thumb dark-thumb"></div>
+                            <span>Dark</span>
+                        </div>
+                    </div>
+
+                    <!-- 🎀 STICKER PICKER -->
+                    <div class="sticker-picker-container">
+                        <span class="sticker-picker-title">✨ Tambah Stiker</span>
+                        <div class="sticker-grid">
+                            <button class="sticker-opt-btn" onclick="addSticker('🌸')">🌸</button>
+                            <button class="sticker-opt-btn" onclick="addSticker('🎀')">🎀</button>
+                            <button class="sticker-opt-btn" onclick="addSticker('✨')">✨</button>
+                            <button class="sticker-opt-btn" onclick="addSticker('💖')">💖</button>
+                            <button class="sticker-opt-btn" onclick="addSticker('⭐️')">⭐️</button>
+                            <button class="sticker-opt-btn" onclick="addSticker('🧸')">🧸</button>
+                            <button class="sticker-opt-btn" onclick="addSticker('👑')">👑</button>
+                            <button class="sticker-opt-btn" onclick="addSticker('🕶️')">🕶️</button>
+                            <button class="sticker-opt-btn" onclick="addSticker('🐱')">🐱</button>
+                            <button class="sticker-opt-btn" onclick="addSticker('🐶')">🐶</button>
+                            <button class="sticker-opt-btn" onclick="addSticker('🎈')">🎈</button>
+                            <button class="sticker-opt-btn" onclick="addSticker('🍀')">🍀</button>
+                            <button class="sticker-opt-btn" onclick="addSticker('🍕')">🍕</button>
+                            <button class="sticker-opt-btn" onclick="addSticker('🍦')">🍦</button>
+                            <button class="sticker-opt-btn" onclick="addSticker('🍩')">🍩</button>
+                        </div>
+                        <!-- Upload custom sticker -->
+                        <div class="custom-sticker-upload" style="margin-top: 10px; display: flex; align-items: center; justify-content: center; width: 100%;">
+                            <label for="customStickerInput" class="btn-upload-sticker" style="font-size: 0.72rem; padding: 0.45rem 0.8rem; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 6px; background: rgba(255, 79, 138, 0.1); border: 1px dashed var(--accent-pink); color: var(--accent-pink); margin: 0; width: 100%; text-align: center; justify-content: center; font-weight: 600; transition: var(--transition);">
+                                <i class="fas fa-upload"></i> Unggah Stiker (PNG)
+                            </label>
+                            <input type="file" id="customStickerInput" accept="image/png" style="display: none;" onchange="uploadCustomSticker(event)">
+                        </div>
+                    </div>
+
+
+
+                    <!-- ✍️ CUSTOM CAPTION -->
+                    <div class="caption-input-container">
+                        <span class="sticker-picker-title">✍️ Caption Tulis Tangan</span>
+                        <input type="text" id="customCaptionInput" class="caption-input" placeholder="Tulis sesuatu..." oninput="updateCaptionText(this.value)">
+                    </div>
+
+
+
+                    <div class="filter-actions">
+                        <button class="btn-back-step" onclick="goToStep2Retake()">
+                            <i class="fas fa-redo"></i> Ulang Foto
+                        </button>
+                        <button id="btnSaveAndDownload" class="btn-save" onclick="saveAndDownload()">
+                            <i class="fas fa-save"></i> Simpan & Download
+                        </button>
+                    </div>
+                </div>
+
+                <div class="filter-result" id="filterResultArea">
+                    <h4 class="preview-title">Hasil Foto</h4>
+                    <div class="canvas-interactive-wrapper" id="interactiveCanvasWrapper">
+                        <canvas id="resultCanvas" class="result-canvas"></canvas>
+                        <div class="stickers-overlay-container" id="stickersOverlayContainer">
+                            <!-- Draggable stickers injected dynamically -->
+                        </div>
+                    </div>
+                    <p style="font-size: 0.72rem; color: rgba(30, 30, 30, 0.5); margin-top: 8px;">💡 Klik stiker untuk memutar, memperbesar, atau menghapus!</p>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <p>© 2026 JepretYuk. All Rights Reserved.</p>
+    </footer>
+
+
+
+    <script th:src="@{/js/photobooth.js}"></script>
+    <script th:src="@{/js/app.js}"></script>
+</body>
+
+</html>

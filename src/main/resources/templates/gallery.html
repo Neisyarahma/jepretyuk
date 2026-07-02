@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>My Gallery | JepretYuk</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    
+    <!-- ⚡ CSRF token untuk fetch() DELETE -->
+    <meta name="_csrf" th:content="${_csrf.token}" />
+    <meta name="_csrf_header" th:content="${_csrf.headerName}" />
+</head>
+<body>
+    <!-- Gunakan navbar yang sama dengan index -->
+    <nav class="navbar" th:replace="~{index :: navbar('gallery')}"></nav>
+
+    <section class="page-section">
+        <div class="page-container">
+            <div class="gallery-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-bottom: 2px solid rgba(255, 79, 138, 0.15); padding-bottom: 1.5rem; margin-bottom: 2rem;">
+                <h1 class="page-title" style="margin: 0;">My <span class="gradient-text">Gallery</span></h1>
+            </div>
+            
+            <div class="layout-grid">
+                <!-- Looping foto dari database -->
+                <div class="layout-card" th:each="photo : ${userPhotos}">
+                    <img th:src="@{${photo.filePath} + ${photo.fileName}}" 
+                         style="width: 100%; border-radius: 15px;" alt="My Moment">
+                    <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 0.5rem;">
+                        <p style="font-size: 0.75rem; color: #888; margin: 0;" 
+                           th:text="${#temporals.format(photo.capturedAt, 'dd MMM yyyy, HH:mm')}"></p>
+                        <div style="display: flex; gap: 0.75rem;">
+                            <!-- Download Button -->
+                            <a th:href="@{${photo.filePath} + ${photo.fileName}}" th:download="${photo.fileName}" 
+                               style="color: #666; font-size: 0.9rem; text-decoration: none;" title="Download Foto">
+                                <i class="fas fa-download"></i>
+                            </a>
+                            <!-- Delete Button -->
+                            <button th:data-photo-id="${photo.id}" onclick="deletePhoto(this)" 
+                                    style="background: none; border: none; padding: 0; color: #e74c3c; font-size: 0.9rem; cursor: pointer;" title="Hapus Foto">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Jika galeri kosong -->
+            <div th:if="${#lists.isEmpty(userPhotos)}" style="text-align: center; padding: 50px;">
+                <p style="margin-bottom: 0; color: #666;">Belum ada foto. Ayo jepret sekarang!</p>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        function getCsrfHeaders() {
+            const tokenMeta = document.querySelector('meta[name="_csrf"]');
+            const headerMeta = document.querySelector('meta[name="_csrf_header"]');
+            if (!tokenMeta || !headerMeta || !tokenMeta.content || !headerMeta.content) return {};
+            return { [headerMeta.content]: tokenMeta.content };
+        }
+
+        async function deletePhoto(btn) {
+            const photoId = btn.dataset.photoId;
+            if (!photoId) return;
+
+            if (!confirm("Apakah Anda yakin ingin menghapus foto ini dari galeri?")) {
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/photo/delete/' + photoId, {
+                    method: 'DELETE',
+                    headers: getCsrfHeaders()
+                });
+
+                if (response.ok) {
+                    const card = btn.closest('.layout-card');
+                    if (card) {
+                        card.style.transition = 'all 0.4s ease';
+                        card.style.transform = 'scale(0)';
+                        card.style.opacity = '0';
+                        setTimeout(() => {
+                            card.remove();
+                            // Check if grid is now empty
+                            const grid = document.querySelector('.layout-grid');
+                            if (grid && grid.querySelectorAll('.layout-card').length === 0) {
+                                window.location.reload();
+                            }
+                        }, 400);
+                    }
+                } else {
+                    const resData = await response.json();
+                    alert("Gagal menghapus foto: " + (resData.message || "Error"));
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Terjadi kesalahan saat menghapus foto.");
+            }
+        }
+    </script>
+</body>
+</html>

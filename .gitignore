@@ -1,0 +1,29 @@
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# IDEs and Editors
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.vscode/
+
+# Local files & Logs
+log.txt
+uploads/
+
+# Spring Boot secrets
+**/src/main/resources/application-secret.properties
+
+# OS files
+.DS_Store
+Thumbs.db

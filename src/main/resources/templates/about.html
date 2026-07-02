@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About | JepretYuk</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" th:replace="~{index :: navbar('about')}"></nav>
+
+<!-- ABOUT CONTENT -->
+<section class="page-section">
+    <div class="page-container">
+
+        <div class="page-header">
+            <div class="hero-badge">✨ Tentang Kami</div>
+            <h1 class="page-title">About <span class="gradient-text">JepretYuk</span></h1>
+            <p class="page-subtitle">Platform photobooth online gratis untuk semua momen spesialmu</p>
+        </div>
+
+        <div class="about-grid">
+            <div class="about-card">
+                <div class="about-icon">📸</div>
+                <h3>Apa itu JepretYuk?</h3>
+                <p>JepretYuk adalah platform photobooth online gratis yang memungkinkan kamu mengambil foto aesthetic langsung dari browser tanpa perlu install aplikasi apapun.</p>
+            </div>
+
+            <div class="about-card">
+                <div class="about-icon">🎨</div>
+                <h3>Frame & Filter</h3>
+                <p>Tersedia berbagai pilihan frame PNG transparan yang bisa kamu overlay ke fotomu. Ditambah pilihan filter Normal, Cerah, dan Retro untuk tampilan yang lebih aesthetic.</p>
+            </div>
+
+            <div class="about-card">
+                <div class="about-icon">🔒</div>
+                <h3>Aman & Terpercaya</h3>
+                <p>Login menggunakan akun Google yang sudah kamu percaya. Tidak perlu daftar akun baru atau ingat password tambahan. Data kamu aman bersama kami.</p>
+            </div>
+
+            <div class="about-card">
+                <div class="about-icon">💾</div>
+                <h3>Simpan & Download</h3>
+                <p>Setiap foto yang kamu ambil otomatis tersimpan di riwayat akunmu dan bisa langsung di-download ke perangkatmu dalam kualitas terbaik.</p>
+            </div>
+        </div>
+
+        <div class="about-cta">
+            <h2>Siap untuk <span class="gradient-text">Jepret</span>?</h2>
+            <p>Mulai sesi photobooth kamu sekarang, gratis!</p>
+            <a href="/" class="btn-google-main">
+                <i class="fas fa-camera"></i> Mulai Sekarang
+            </a>
+        </div>
+
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+    <p>© 2026 JepretYuk. All Rights Reserved.</p>
+</footer>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
