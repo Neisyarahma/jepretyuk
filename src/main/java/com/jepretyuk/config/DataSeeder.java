@@ -18,15 +18,12 @@ public class DataSeeder implements CommandLineRunner {
 
     @Override
     public void run(String... args) throws Exception {
-        // Clear all extra/stale frames to ensure only the 3 functioning ones remain
+        // Clear only extra/stale frames to ensure only the 3 functioning ones remain
         deleteFrameByName("Classic White");
         deleteFrameByName("Vintage Bloom");
         deleteFrameByName("Neon City");
-        deleteFrameByName("Polaroid Classic");
-        deleteFrameByName("JepretYuk");
-        deleteFrameByName("Universe News");
 
-        // Seed only the 3 functioning frames
+        // Seed only the 3 functioning frames if they do not exist
         seedFrame("Universe News", "/frames/frame_newspaper.png");
         seedFrame("JepretYuk", "/frames/JepretYuk.png");
         seedFrame("Polaroid Classic", "/frames/polaroid.png");

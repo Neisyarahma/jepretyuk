@@ -25,12 +25,12 @@
                     <img th:src="@{${photo.filePath} + ${photo.fileName}}" 
                          style="width: 100%; border-radius: 15px;" alt="My Moment">
                     <div style="margin-top: 10px; display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 0.5rem;">
-                        <p style="font-size: 0.75rem; color: #888; margin: 0;" 
+                        <p style="font-size: 0.75rem; color: #ccc; margin: 0;" 
                            th:text="${#temporals.format(photo.capturedAt, 'dd MMM yyyy, HH:mm')}"></p>
                         <div style="display: flex; gap: 0.75rem;">
                             <!-- Download Button -->
                             <a th:href="@{${photo.filePath} + ${photo.fileName}}" th:download="${photo.fileName}" 
-                               style="color: #666; font-size: 0.9rem; text-decoration: none;" title="Download Foto">
+                               style="color: #fff; font-size: 0.9rem; text-decoration: none;" title="Download Foto">
                                 <i class="fas fa-download"></i>
                             </a>
                             <!-- Delete Button -->
@@ -45,7 +45,7 @@
             
             <!-- Jika galeri kosong -->
             <div th:if="${#lists.isEmpty(userPhotos)}" style="text-align: center; padding: 50px;">
-                <p style="margin-bottom: 0; color: #666;">Belum ada foto. Ayo jepret sekarang!</p>
+                <p style="margin-bottom: 0; color: #ccc;">Belum ada foto. Ayo jepret sekarang!</p>
             </div>
         </div>
     </section>

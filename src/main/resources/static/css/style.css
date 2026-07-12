@@ -13,11 +13,11 @@
     --accent-pink: #ff4f8a;
     --accent-rose: #e91e8c;
     --accent-light: #ffb3d1;
-    --bg-card: #fff0f3;
-    --text-primary: #1a1a1a;
-    --text-secondary: #666666;
-    --text-muted: #999999;
-    --border-color: rgba(255, 150, 180, 0.3);
+    --bg-card: rgba(25, 18, 22, 0.65);
+    --text-primary: #f5f5f5;
+    --text-secondary: #c5c5c5;
+    --text-muted: #8f8f8f;
+    --border-color: rgba(255, 255, 255, 0.08);
     --glow-pink: 0 0 20px rgba(255, 79, 138, 0.3);
     --glow-strong: 0 0 40px rgba(255, 79, 138, 0.5);
     --radius-sm: 8px;
@@ -33,10 +33,11 @@ html {
 body {
     min-height: 100vh;
     background:
-        radial-gradient(ellipse 60% 45% at 50% 45%, rgba(210, 50, 70, 0.4) 0%, rgba(220, 80, 90, 0.1) 55%, transparent 75%),
-        #f9cdd3;
+        radial-gradient(circle at 15% 15%, rgba(255, 79, 138, 0.15) 0%, transparent 45%),
+        radial-gradient(circle at 85% 85%, rgba(138, 79, 255, 0.15) 0%, transparent 45%),
+        #0b0709;
     font-family: 'Poppins', sans-serif;
-    color: #1f1f1f;
+    color: #f5f5f5;
     overflow-x: hidden;
 }
 
@@ -45,7 +46,7 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-    background: #ffd7e1;
+    background: #140e11;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -60,10 +61,10 @@ body {
     position: fixed;
     top: 0;
     z-index: 1000;
-    background: rgba(255, 255, 255, 0.88);
+    background: rgba(15, 10, 12, 0.75);
     backdrop-filter: blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.7);
-    box-shadow: 0 8px 24px rgba(178, 104, 128, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.40);
     border-radius: 22px;
     padding: 0 1.25rem;
     height: 60px;
@@ -214,17 +215,18 @@ body {
     min-height: 100vh;
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 100px 2rem 4rem;
+    justify-content: space-between;
+    padding: 120px 8% 4rem;
     position: relative;
-    text-align: center;
     overflow: hidden;
+    gap: 4rem;
 }
 
 .hero-content {
     position: relative;
-    z-index: 1;
-    max-width: 650px;
+    z-index: 5;
+    max-width: 600px;
+    text-align: left;
 }
 
 .hero-badge {
@@ -240,12 +242,12 @@ body {
 }
 
 .hero-title {
-    font-size: clamp(3rem, 8vw, 6rem);
-    font-weight: 500;
-    line-height: 1.2;
-    margin-bottom: 1.2rem;
-    color: #151515;
-    letter-spacing: -0.04em;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+    color: #ffffff;
+    letter-spacing: -0.02em;
 }
 
 .gradient-text {
@@ -256,8 +258,8 @@ body {
 }
 
 .hero-subtitle {
-    font-size: 1rem;
-    color: rgba(30, 30, 30, 0.72);
+    font-size: 1.05rem;
+    color: var(--text-secondary);
     line-height: 1.7;
     margin-bottom: 2.5rem;
 }
@@ -296,55 +298,90 @@ body {
 .hero-note {
     margin-top: 1rem;
     font-size: 0.8rem;
-    color: rgba(30, 30, 30, 0.58);
+    color: var(--text-muted);
 }
 
 .hero-decoration {
+    position: relative;
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 500px;
+    z-index: 2;
+    pointer-events: auto;
+}
+
+.photo-strip {
+    background: #ffffff;
+    padding: 12px 12px 18px 12px;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    width: 180px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
     position: absolute;
-    inset: 0;
+    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    cursor: pointer;
+}
+
+.strip-photo {
+    width: 100%;
+    height: 110px;
+    background-size: cover;
+    background-position: center;
+    border-radius: 2px;
+    background-color: #222;
+}
+
+.strip-logo {
+    font-family: 'Poppins', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-align: center;
+    color: #111111;
+    letter-spacing: 1px;
+    margin-top: 4px;
+}
+
+.strip-1 {
+    transform: rotate(-8deg) translateX(-45px);
+    z-index: 3;
+}
+
+.strip-2 {
+    transform: rotate(6deg) translateX(85px) translateY(30px);
+    z-index: 4;
+}
+
+.photo-strip:hover {
+    transform: scale(1.08) rotate(0deg) translateY(-20px);
+    z-index: 10;
+    box-shadow: 0 30px 60px rgba(255, 79, 138, 0.25), 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.glow-circle {
+    position: absolute;
+    width: 250px;
+    height: 250px;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.45;
     pointer-events: none;
+    z-index: 1;
 }
 
-.floating-card {
-    position: absolute;
-    font-size: 2rem;
-    animation: float 3s ease-in-out infinite;
-    opacity: 0.6;
+.gc-1 {
+    background: var(--accent-pink);
+    top: 15%;
+    left: 20%;
 }
 
-.card-1 {
-    top: 20%;
-    left: 10%;
-}
-
-.card-2 {
-    top: 30%;
-    right: 10%;
-    animation-delay: 0.8s;
-}
-
-.card-3 {
-    bottom: 30%;
-    left: 8%;
-    animation-delay: 1.6s;
-}
-
-.card-4 {
-    bottom: 25%;
-    right: 8%;
-    animation-delay: 2.4s;
-}
-
-@keyframes float {
-
-    0%,
-    100% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(-15px);
-    }
+.gc-2 {
+    background: #8a4fff;
+    bottom: 15%;
+    right: 20%;
 }
 
 /* ════════════════════════════════════
@@ -1323,12 +1360,12 @@ body {
 .contact-title {
     font-size: clamp(2.2rem, 4vw, 3.2rem);
     font-weight: 700;
-    color: #1a1a1a;
+    color: #ffffff;
 }
 
 .contact-desc {
     font-size: 0.95rem;
-    color: rgba(30, 30, 30, 0.72);
+    color: var(--text-secondary);
     line-height: 1.8;
 }
 
@@ -1344,7 +1381,7 @@ body {
     align-items: center;
     gap: 0.75rem;
     font-size: 0.9rem;
-    color: #444;
+    color: var(--text-secondary);
 }
 
 .contact-meta-item i {
@@ -1358,10 +1395,10 @@ body {
 }
 
 .contact-form-box {
-    background: rgba(255, 255, 255, 0.6);
+    background: var(--bg-card);
     backdrop-filter: blur(12px);
     border-radius: 24px;
-    border: 1px solid rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--border-color);
     padding: 2.5rem 2rem;
     display: flex;
     flex-direction: column;
@@ -1377,15 +1414,15 @@ body {
 .contact-form-box .form-group label {
     font-size: 0.88rem;
     font-weight: 600;
-    color: #333;
+    color: var(--text-primary);
 }
 
 .contact-form-box .form-input {
-    background: rgba(255, 255, 255, 0.85);
-    border: 1px solid rgba(200, 150, 170, 0.3);
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid var(--border-color);
     border-radius: 10px;
     padding: 0.8rem 1rem;
-    color: #333;
+    color: #ffffff;
     font-size: 0.9rem;
     font-family: 'Poppins', sans-serif;
     transition: var(--transition);
@@ -1396,12 +1433,12 @@ body {
 .contact-form-box .form-input:focus {
     outline: none;
     border-color: var(--accent-rose);
-    box-shadow: 0 0 0 3px rgba(233, 30, 140, 0.1);
-    background: #fff;
+    box-shadow: 0 0 0 3px rgba(233, 30, 140, 0.25);
+    background: rgba(0, 0, 0, 0.45);
 }
 
 .contact-form-box .form-input::placeholder {
-    color: #bbb;
+    color: #888;
     font-size: 0.85rem;
 }
 
@@ -1409,11 +1446,11 @@ body {
     align-self: flex-end;
     padding: 0.75rem 2.5rem;
     background: transparent;
-    border: 2px solid #1a1a1a;
+    border: 2px solid #ffffff;
     border-radius: 50px;
     font-size: 0.88rem;
     font-weight: 700;
-    color: #1a1a1a;
+    color: #ffffff;
     cursor: pointer;
     transition: var(--transition);
     letter-spacing: 0.06em;
@@ -1421,8 +1458,8 @@ body {
 }
 
 .btn-submit:hover {
-    background: #1a1a1a;
-    color: #fff;
+    background: #ffffff;
+    color: #000000;
     transform: translateY(-2px);
 }
 
@@ -1434,7 +1471,8 @@ body {
 }
 
 .about-card {
-    background: rgba(255, 255, 255, 0.6);
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
     padding: 2rem 1.5rem;
@@ -1456,19 +1494,20 @@ body {
     font-size: 1rem;
     font-weight: 600;
     margin-bottom: 0.75rem;
-    color: #333;
+    color: var(--text-primary);
 }
 
 .about-card p {
     font-size: 0.85rem;
-    color: #555;
+    color: var(--text-secondary);
     line-height: 1.7;
 }
 
 .about-cta {
     text-align: center;
     padding: 3rem;
-    background: rgba(255, 255, 255, 0.6);
+    background: var(--bg-card);
+    backdrop-filter: blur(12px);
     border: 1px solid var(--border-color);
     border-radius: var(--radius-lg);
     display: flex;
@@ -1492,14 +1531,47 @@ body {
     text-align: center;
     padding: 1.5rem;
     border-top: 1px solid var(--border-color);
-    color: #666;
+    color: var(--text-muted);
     font-size: 0.82rem;
-    background: rgba(255, 215, 225, 0.4);
+    background: rgba(11, 7, 9, 0.95);
 }
 
 /* ════════════════════════════════════
    RESPONSIVE
    ════════════════════════════════════ */
+@media (max-width: 992px) {
+    .hero-section {
+        flex-direction: column;
+        text-align: center;
+        padding: 120px 1.5rem 4rem;
+        gap: 2rem;
+    }
+    .hero-content {
+        text-align: center;
+        margin: 0 auto;
+    }
+    .hero-decoration {
+        height: 380px;
+        width: 100%;
+        margin-top: 2rem;
+        flex: none;
+    }
+    .photo-strip {
+        width: 130px;
+        padding: 8px 8px 14px 8px;
+        gap: 6px;
+    }
+    .strip-photo {
+        height: 80px;
+    }
+    .strip-1 {
+        transform: rotate(-6deg) translateX(-30px);
+    }
+    .strip-2 {
+        transform: rotate(4deg) translateX(55px) translateY(20px);
+    }
+}
+
 @media (max-width: 768px) {
     .navbar {
         width: 92%;
@@ -1515,12 +1587,13 @@ body {
         top: 76px;
         left: 0;
         right: 0;
-        background: rgba(255, 255, 255, 0.97);
+        background: rgba(15, 10, 12, 0.96);
+        border: 1px solid rgba(255, 255, 255, 0.08);
         flex-direction: column;
         padding: 1rem;
-        border-radius: 0 0 16px 16px;
+        border-radius: 16px;
         gap: 0.25rem;
-        box-shadow: 0 8px 24px rgba(255, 79, 138, 0.12);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
         z-index: 999;
     }
 
@@ -1724,12 +1797,12 @@ body {
 }
 
 .layout-card {
-    background: rgba(255, 255, 255, 0.65);
+    background: var(--bg-card);
     backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.8);
+    border: 1px solid var(--border-color);
     border-radius: 20px;
     padding: 1.25rem;
-    box-shadow: 0 8px 32px rgba(168, 88, 116, 0.12);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
     display: flex;
     flex-direction: column;
     align-items: center;
